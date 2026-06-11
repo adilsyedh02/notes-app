@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Notes App</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        h1   { color: #333; }
+        input { width: 70%; padding: 8px; font-size: 16px; }
+        button { padding: 8px 16px; font-size: 16px; cursor: pointer; }
+        ul   { list-style: none; padding: 0; margin-top: 24px; }
+        li   { background: #f4f4f4; padding: 10px 14px; margin-bottom: 8px; border-radius: 6px; }
+        #msg { color: green; margin-top: 8px; }
+    </style>
+</head>
+<body>
+
+    <h1>📝 Notes</h1>
+
+    <!-- Save a note -->
+    <input type="text" id="noteInput" placeholder="Write a note...">
+    <button onclick="saveNote()">Save</button>
+    <p id="msg"></p>
+
+    <!-- Load all notes -->
+    <button onclick="loadNotes()">Load all notes</button>
+    <ul id="notesList"></ul>
+
+    <script>
+        const API = 'http://localhost:8080/api/notes';
+
+        // Called when "Save" is clicked
+        async function saveNote() {
+            const content = document.getElementById('noteInput').value;
+            if (!content) return;
+
+            // POST to backend — sends the note as JSON
+            const response = await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: content })
+            });
+
+            const saved = await response.json();
+            document.getElementById('msg').textContent = `Saved! ID: ${saved.id}`;
+            document.getElementById('noteInput').value = '';
+        }
+
+        // Called when "Load all notes" is clicked
+        async function loadNotes() {
+            const response = await fetch(API);   // GET request
+            const notes = await response.json(); // Parse JSON array
+
+            const list = document.getElementById('notesList');
+            list.innerHTML = '';                 // Clear old list
+
+            notes.forEach(note => {
+                const li = document.createElement('li');
+                li.textContent = `#${note.id}: ${note.content}`;
+                list.appendChild(li);
+            });
+        }
+    </script>
+
+</body>
+</html>
